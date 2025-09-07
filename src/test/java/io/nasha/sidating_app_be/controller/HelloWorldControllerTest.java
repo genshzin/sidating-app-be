@@ -22,7 +22,7 @@ public class HelloWorldControllerTest {
      */
     @Test
     public void testHelloWorldEndpoint() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.get("/"))
+        mockMvc.perform(MockMvcRequestBuilders.get("/hello"))
             .andExpect(MockMvcResultMatchers.status().isOk())
             .andExpect(MockMvcResultMatchers.view().name("hello"))
             .andExpect(MockMvcResultMatchers.model().attribute("title", "Spring Boot MVC Introduction"))
