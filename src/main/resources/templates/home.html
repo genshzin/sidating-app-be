@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SiDating App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .btn-black {
+            background-color: #000;
+            color: #fff;
+            transition: all 0.3s ease;
+            border: 2px solid #000;
+        }
+
+        .btn-black:hover {
+            background-color: #333;
+        }
+
+        .page-header {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #000;
+        }
+
+        .container-wide {
+            width: 100%;
+            max-width: 500px !important;
+        }
+    </style>
+</head>
+<body>
+<div class="min-h-screen bg-white py-6 flex flex-col justify-center sm:py-12">
+    <div class="relative py-3 sm:max-w-xl container-wide sm:mx-auto">
+        <div class="relative px-4 py-10 bg-white mx-8 md:mx-0 shadow-lg border-2 border-black rounded-xl sm:p-10 w-full">
+            <div class="w-full mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="page-header text-black">SiDating App</h2>
+                    <p class="text-gray-700">Welcome to SiDating App. Find your match!</p>
+                </div>
+
+                <div class="pt-4 flex flex-col items-center space-y-4">
+                    <a th:href="@{/profile}" class="btn-black flex justify-center items-center w-full px-4 py-3 rounded-md focus:outline-none">
+                        View Profiles
+                    </a>
+                    <a th:href="@{/posts}" class="btn-black flex justify-center items-center w-full px-4 py-3 rounded-md focus:outline-none">
+                        View Posts
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

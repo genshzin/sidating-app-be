@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="bg-white border-b-2 border-black sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+        <a th:href="@{/}" class="text-xl font-semibold text-black">SiDating App</a>
+        <div class="flex space-x-4">
+            <a th:href="@{/}" class="text-black hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">Home</a>
+            <a th:href="@{/profile}" class="text-black hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">Profiles</a>
+            <a th:href="@{/posts}" class="text-black hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">Posts</a>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

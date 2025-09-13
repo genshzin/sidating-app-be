@@ -14,7 +14,7 @@ public class HelloWorldController {
      * @param model the Model to add attributes to
      * @return the view name
      */
-    @GetMapping({"/"})
+    @GetMapping({"/hello"})
     public String hello(Model model) {
         model.addAttribute("message", "Hello World from Spring Boot MVC!");
         model.addAttribute("title", "Spring Boot MVC Introduction");
