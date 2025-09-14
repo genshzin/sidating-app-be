@@ -4,15 +4,18 @@ import io.nasha.sidating_app_be.model.UserProfile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+
 import java.time.LocalDate;
+import java.util.Random;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class UserProfileServiceTest {
     
     private UserProfileServiceImpl service;
-    private UserProfile user1, user2, notExist, userNullId;
+    private UserProfile user1, user2, user3, notExist, userNullId;
     
     @BeforeEach
     void setup() {
@@ -71,4 +74,59 @@ class UserProfileServiceTest {
         assertNull(service.deleteProfile(UUID.randomUUID()));
         assertNull(service.deleteProfile(null));
     }
+    
+    
+    @Test
+    void testMatchScoreSameGender() {
+        
+        service.createUserProfile(user1); 
+        service.createUserProfile(user2); 
+        
+        
+        Random mockRandom = mock(Random.class);
+        when(mockRandom.nextInt(50)).thenReturn(25); 
+        
+        
+        UserProfileServiceImpl serviceWithMockRandom = new UserProfileServiceImpl();
+        serviceWithMockRandom.setRandom(mockRandom);
+        
+        
+        serviceWithMockRandom.createUserProfile(user1);
+        serviceWithMockRandom.createUserProfile(user2);
+        
+        
+        int score = serviceWithMockRandom.matchScore(user1.getId(), user2.getId());
+        assertEquals(25, score);
+    }
+    
+    @Test
+    void testMatchScoreDifferentGender() {
+        user3 = UserProfile.builder()
+                .id(UUID.randomUUID())
+                .name("Charlie")
+                .gender("MALE")
+                .birthdate(LocalDate.of(1999, 3, 3))
+                .build();
+                
+        service.createUserProfile(user1); 
+        service.createUserProfile(user3); 
+        
+        
+        Random mockRandom = mock(Random.class);
+        when(mockRandom.nextInt(51)).thenReturn(25); 
+        
+        
+        UserProfileServiceImpl serviceWithMockRandom = new UserProfileServiceImpl();
+        serviceWithMockRandom.setRandom(mockRandom);
+        
+        
+        serviceWithMockRandom.createUserProfile(user1);
+        serviceWithMockRandom.createUserProfile(user3);
+        
+        
+        int score = serviceWithMockRandom.matchScore(user1.getId(), user3.getId());
+        assertEquals(75, score); 
+    }
+    
+    
 }

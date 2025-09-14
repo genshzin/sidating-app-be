@@ -156,4 +156,188 @@ class UserProfileControllerTest {
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/profile"));
     }
+    
+    @Test
+    void testMatchPage() throws Exception {
+        mockMvc.perform(get("/profile/match"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attributeExists("userProfiles"));
+    }
+    
+    @Test
+    void testMatchCalculationSuccess() throws Exception {
+        UUID id1 = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+        UserProfile user1 = UserProfile.builder()
+                .id(id1)
+                .name("User 1")
+                .gender("MALE")
+                .build();
+        UserProfile user2 = UserProfile.builder()
+                .id(id2)
+                .name("User 2")
+                .gender("FEMALE")
+                .build();
+                
+        when(userProfileService.getUserProfile(id1)).thenReturn(user1);
+        when(userProfileService.getUserProfile(id2)).thenReturn(user2);
+        when(userProfileService.matchScore(id1, id2)).thenReturn(75);
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id1.toString())
+                .param("user2Id", id2.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attributeExists("matchScore"))
+            .andExpect(model().attributeExists("matchMessage"))
+            .andExpect(model().attributeExists("matchImage"));
+    }
+    
+    @Test
+    void testMatchSameUser() throws Exception {
+        UUID id = UUID.randomUUID();
+        UserProfile user = UserProfile.builder()
+                .id(id)
+                .name("Same User")
+                .gender("MALE")
+                .build();
+                
+        when(userProfileService.getUserProfile(id)).thenReturn(user);
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id.toString())
+                .param("user2Id", id.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attribute("error", "Cannot match the same user with themselves"));
+    }
+    
+    @Test
+    void testMatchUserNotFound() throws Exception {
+        UUID id1 = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+                
+        when(userProfileService.getUserProfile(id1)).thenReturn(null);
+        when(userProfileService.getUserProfile(id2)).thenReturn(null);
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id1.toString())
+                .param("user2Id", id2.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attribute("error", "One or both users not found"));
+    }
+    
+    @Test
+    void testMatchWithLowScore() throws Exception {
+        UUID id1 = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+        UserProfile user1 = UserProfile.builder()
+                .id(id1)
+                .name("User 1")
+                .gender("MALE")
+                .build();
+        UserProfile user2 = UserProfile.builder()
+                .id(id2)
+                .name("User 2")
+                .gender("MALE") 
+                .build();
+                
+        when(userProfileService.getUserProfile(id1)).thenReturn(user1);
+        when(userProfileService.getUserProfile(id2)).thenReturn(user2);
+        when(userProfileService.matchScore(id1, id2)).thenReturn(25); 
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id1.toString())
+                .param("user2Id", id2.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attribute("matchMessage", "Sebatas Teman"))
+            .andExpect(model().attribute("matchScore", 25));
+    }
+    
+    @Test
+    void testMatchWithMediumScore() throws Exception {
+        UUID id1 = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+        UserProfile user1 = UserProfile.builder()
+                .id(id1)
+                .name("User 1")
+                .gender("MALE")
+                .build();
+        UserProfile user2 = UserProfile.builder()
+                .id(id2)
+                .name("User 2")
+                .gender("FEMALE") 
+                .build();
+                
+        when(userProfileService.getUserProfile(id1)).thenReturn(user1);
+        when(userProfileService.getUserProfile(id2)).thenReturn(user2);
+        when(userProfileService.matchScore(id1, id2)).thenReturn(65); 
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id1.toString())
+                .param("user2Id", id2.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attribute("matchMessage", "Teman Sejati"))
+            .andExpect(model().attribute("matchScore", 65));
+    }
+    
+    @Test
+    void testMatchWithHighScore() throws Exception {
+        UUID id1 = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+        UserProfile user1 = UserProfile.builder()
+                .id(id1)
+                .name("User 1")
+                .gender("MALE")
+                .build();
+        UserProfile user2 = UserProfile.builder()
+                .id(id2)
+                .name("User 2")
+                .gender("FEMALE") 
+                .build();
+                
+        when(userProfileService.getUserProfile(id1)).thenReturn(user1);
+        when(userProfileService.getUserProfile(id2)).thenReturn(user2);
+        when(userProfileService.matchScore(id1, id2)).thenReturn(85); 
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id1.toString())
+                .param("user2Id", id2.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attribute("matchMessage", "Cocok"))
+            .andExpect(model().attribute("matchScore", 85));
+    }
+    
+    @Test
+    void testMatchWithVeryHighScore() throws Exception {
+        UUID id1 = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+        UserProfile user1 = UserProfile.builder()
+                .id(id1)
+                .name("User 1")
+                .gender("MALE")
+                .build();
+        UserProfile user2 = UserProfile.builder()
+                .id(id2)
+                .name("User 2")
+                .gender("FEMALE") 
+                .build();
+                
+        when(userProfileService.getUserProfile(id1)).thenReturn(user1);
+        when(userProfileService.getUserProfile(id2)).thenReturn(user2);
+        when(userProfileService.matchScore(id1, id2)).thenReturn(95); 
+        
+        mockMvc.perform(get("/profile/match")
+                .param("user1Id", id1.toString())
+                .param("user2Id", id2.toString()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("profile/match"))
+            .andExpect(model().attribute("matchMessage", "Cinta Abadi"))
+            .andExpect(model().attribute("matchScore", 95));
+    }
 }

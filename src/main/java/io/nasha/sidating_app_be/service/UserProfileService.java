@@ -16,5 +16,6 @@ public interface UserProfileService {
     UserProfile updateUserProfile(UserProfile userProfile);
 
     UserProfile deleteProfile(UUID id);
-
+    
+    int matchScore(UUID id1, UUID id2);
 }
