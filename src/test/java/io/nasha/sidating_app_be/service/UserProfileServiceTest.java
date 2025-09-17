@@ -22,19 +22,19 @@ class UserProfileServiceTest {
         service = new UserProfileServiceImpl();
         user1 = UserProfile.builder()
                 .id(UUID.randomUUID())
-                .name("Alice")
+                .name("A")
                 .gender("FEMALE")
                 .birthdate(LocalDate.of(2000, 1, 1))
                 .build();
         user2 = UserProfile.builder()
                 .id(UUID.randomUUID())
-                .name("Bob")
+                .name("B")
                 .gender("FEMALE")
                 .birthdate(LocalDate.of(2001, 2, 2))
                 .build();
         notExist = UserProfile.builder()
                 .id(UUID.randomUUID())
-                .name("Charlie")
+                .name("Ghost")
                 .gender("MALE")
                 .birthdate(LocalDate.of(1999, 1, 1))
                 .build();

@@ -50,7 +50,13 @@ class UserProfileControllerTest {
         when(userProfileService.getUserProfile(existingId)).thenReturn(dummyProfile);
         when(userProfileService.getUserProfile(fakeId)).thenReturn(null);
         when(userProfileService.createUserProfile(any(UserProfile.class))).thenReturn(dummyProfile);
-        when(userProfileService.updateUserProfile(any(UserProfile.class))).thenReturn(dummyProfile);
+        when(userProfileService.updateUserProfile(any(UserProfile.class))).thenAnswer(invocation -> {
+            UserProfile arg = invocation.getArgument(0);
+            if (arg.getId() != null && arg.getId().equals(existingId)) {
+                return dummyProfile;
+            }
+            return null;
+        });
         when(userProfileService.deleteProfile(existingId)).thenReturn(dummyProfile);
         when(userProfileService.deleteProfile(fakeId)).thenReturn(null);
     }
@@ -84,7 +90,7 @@ class UserProfileControllerTest {
         mockMvc.perform(get("/profile/create"))
             .andExpect(status().isOk())
             .andExpect(view().name("profile/form"))
-            .andExpect(model().attribute("isEdit", false))  // Changed this line
+            .andExpect(model().attribute("isEdit", false)) 
             .andExpect(model().attributeExists("userProfile"));
     }
 
@@ -105,7 +111,7 @@ class UserProfileControllerTest {
         mockMvc.perform(get("/profile/update/" + existingId))
             .andExpect(status().isOk())
             .andExpect(view().name("profile/form"))
-            .andExpect(model().attribute("isEdit", true))  // Changed this line
+            .andExpect(model().attribute("isEdit", true))  
             .andExpect(model().attributeExists("userProfile"))
             .andExpect(model().attribute("profileId", existingId));
     }
@@ -126,7 +132,7 @@ class UserProfileControllerTest {
             .param("nickname", "UpdatedNick")
             .param("email", "updated@example.com")
             .param("phoneNumber", "08112233445")
-            .param("birthDate", "1990-01-01"))
+            .param("birthDate", "1999-12-31"))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/profile"));
     }
