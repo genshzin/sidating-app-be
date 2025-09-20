@@ -49,13 +49,18 @@
 
         <div class="border-2 border-black rounded-lg overflow-hidden bg-gray-50 p-6">
             <form th:object="${post}" th:action="${isEdit ? '/posts/update/' + post.id : '/posts/create'}" th:method="${isEdit ? 'put' : 'post'}">
-
+                <div th:if="${isEdit}">
+                    <input type="hidden" th:field="*{id}" />
+                    <input type="hidden" th:field="*{userProfileId}" />
+                    <input type="hidden" th:field="*{createdAt}" />
+                </div>
+                
                 <!-- User Selection (only for create) -->
                 <div class="mb-4" th:if="${!isEdit}">
                     <label for="userProfileId" class="form-label block mb-2">User</label>
                     <select id="userProfileId" th:field="*{userProfileId}" class="form-input" required>
                         <option value="">Select a user</option>
-                        <option th:each="user : ${users}"
+                        <option th:each="user : ${userProfiles}"
                                 th:value="${user.id}"
                                 th:text="${user.name}">
                         </option>
@@ -73,7 +78,7 @@
                     <label for="imageUrl" class="form-label block mb-2">Image URL</label>
                     <input type="text" id="imageUrl" th:field="*{imageUrl}" class="form-input" placeholder="https://example.com/image.jpg">
                 </div>
-
+                
                 <!-- Buttons -->
                 <div class="flex gap-4">
                     <a th:href="@{/posts}" class="btn-outline w-1/2 text-center py-2 rounded-md">Cancel</a>

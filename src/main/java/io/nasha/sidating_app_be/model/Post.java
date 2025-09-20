@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
 
 
 @Data
@@ -19,4 +20,5 @@ public class Post {
     private String imageUrl;
     private String caption;
     private LocalDateTime createdAt;
+    private List<UserProfile> likes;
 }

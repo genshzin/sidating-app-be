@@ -65,16 +65,16 @@
             <form th:action="@{/posts}" method="get" class="flex gap-2">
                 <select name="userId" onchange="this.form.submit()" class="border-2 border-black rounded-md px-2 py-1 text-sm">
                     <option value="">All Users</option>
-                    <option th:each="user : ${users}"
+                    <option th:each="user : ${userProfiles}"
                             th:value="${user.id}"
                             th:text="${user.name}"
                             th:selected="${selectedUserId != null and selectedUserId.equals(user.id)}">
                     </option>
                 </select>
                 <select name="sort" onchange="this.form.submit()" class="border-2 border-black rounded-md px-2 py-1 text-sm">
-                    <option value="Newest First" th:selected="${selectedSort == 'Newest First'}">Newest First</option>
-                    <option value="Oldest First" th:selected="${selectedSort == 'Oldest First'}">Oldest First</option>
-                </select>
+                    <option value="desc" th:selected="${selectedSort == 'desc'}">Newest First</option>
+                    <option value="asc" th:selected="${selectedSort == 'asc'}">Oldest First</option>
+            </select>
             </form>
             <a th:href="@{/posts/create}" class="btn-black px-3 py-1 rounded-md text-center text-sm w-full">
                 Create New Post
