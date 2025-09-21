@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -16,8 +17,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import io.nasha.sidating_app_be.dto.user.CreateUserDto;
+import io.nasha.sidating_app_be.dto.user.ReadUserProfileDto;
+import io.nasha.sidating_app_be.dto.user.UpdateUserDto;
 import io.nasha.sidating_app_be.model.UserProfile;
 import io.nasha.sidating_app_be.service.UserProfileService;
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/profile")
@@ -28,8 +33,8 @@ public class UserProfileController {
 
     @GetMapping
     public String getAllProfile(Model model) {
-        List<UserProfile> userProfileList = userProfileService.getAllUserProfile();
-        model.addAttribute("userProfiles", userProfileList);
+        List<ReadUserProfileDto> userProfiles = userProfileService.getAllUserProfileDto();
+        model.addAttribute("userProfiles", userProfiles);
         return "profile/view-all";
     }
 
@@ -48,14 +53,18 @@ public class UserProfileController {
     @GetMapping("/create")
     public String formProfile(Model model) {
         model.addAttribute("isEdit", false);
-        model.addAttribute("userProfile", new UserProfile());
+        model.addAttribute("userProfile", new CreateUserDto());
         return "profile/form";
     }
 
     @PostMapping("/create")
-    public String createProfile(@ModelAttribute UserProfile userProfile, RedirectAttributes redirectAttributes) {
-        userProfileService.createUserProfile(userProfile);
-        redirectAttributes.addFlashAttribute("successMessage", "Successfully create new profile with ID " + userProfile.getId());
+    public String createProfile(@Valid @ModelAttribute("userProfile") CreateUserDto createUserDto, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", false);
+            return "profile/form";
+        }
+        UserProfile createProfile = userProfileService.createUserProfile(createUserDto);
+        redirectAttributes.addFlashAttribute("successMessage", "Successfully create new profile with ID " + createProfile.getId());
         return "redirect:/profile";
     }
 
@@ -74,8 +83,14 @@ public class UserProfileController {
     }
 
     @PutMapping("/update/{id}")
-    public String updateProfile(@PathVariable UUID id, @ModelAttribute UserProfile updatedProfile, RedirectAttributes redirectAttributes) {
-        UserProfile userProfile = userProfileService.updateUserProfile(updatedProfile);
+    public String updateProfile(@PathVariable UUID id, @Valid @ModelAttribute("userProfile") UpdateUserDto updateUserDto, BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("isEdit", true);
+            model.addAttribute("profileId", id);
+            return "profile/form";
+        }
+        
+        UserProfile userProfile = userProfileService.updateUserProfile(updateUserDto);
         if (userProfile == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "Profile with ID " + id + " not found.");
         } else {
@@ -120,26 +135,27 @@ public class UserProfileController {
                 return "profile/match";
             }
             
-            int score = userProfileService.matchScore(user1Id, user2Id);
+            int score = userProfileService.getRandomMatchScore(user1Id, user2Id);
             model.addAttribute("user1", user1);
             model.addAttribute("user2", user2);
             model.addAttribute("matchScore", score);
             
-            if (score <= 50) {
-                model.addAttribute("matchMessage", "Sebatas Teman");
-                model.addAttribute("matchImage", "https://image.idntimes.com/post/20250707/1000267415_0946f347-af1f-4e17-99fd-ac4c6d8f0b33.jpg");
-            } else if (score <= 70) {
-                model.addAttribute("matchMessage", "Teman Sejati");
-                model.addAttribute("matchImage", "https://pbs.twimg.com/media/FddMGmGVIAA1TZK.jpg");
-            } else if (score <= 90) {
-                model.addAttribute("matchMessage", "Cocok");
-                model.addAttribute("matchImage", "https://i.pinimg.com/736x/ce/a8/9f/cea89fdbabc6429cc0cf192245ad75a5.jpg");
-            } else {
-                model.addAttribute("matchMessage", "Cinta Abadi");
-                model.addAttribute("matchImage", "https://png.pngtree.com/background/20220714/original/pngtree-romantic-love-design-with-pink-picture-image_1606181.jpg");
-            }
+            String matchMessage = userProfileService.getMatchMessage(score);
+            model.addAttribute("matchMessage", matchMessage);
+
+            String matchImage = userProfileService.getMatchImage(score);
+            model.addAttribute("matchImage", matchImage);
+
         }
         
         return "profile/match";
     }
+
+    @GetMapping("/search")
+    public String searchProfiles(@RequestParam(required = false) String name, Model model) {
+        List<ReadUserProfileDto> searchResults = userProfileService.searchUsersByName(name);
+        model.addAttribute("userProfiles", searchResults);
+        return "profile/view-all";
+    }
 }
+
