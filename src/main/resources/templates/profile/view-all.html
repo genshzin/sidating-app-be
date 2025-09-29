@@ -48,7 +48,7 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="min-h-screen bg-white py-6">
-    <div class="mx-auto px-4" style="max-width: 1000px;">
+    <div class="mx-auto px-4" style="max-width:fit-content;">
         <div class="text-center mb-8">
             <div class="page-type">Profiles</div>
             <h2 class="text-3xl font-bold text-black">Daftar Profile</h2>
@@ -62,6 +62,14 @@
             <span th:text="${errorMessage}"></span>
         </div>
 
+        <!-- Search form -->
+        <div class="mb-5">
+            <form th:action="@{/profile/search}" method="get" class="flex flex-wrap gap-2 justify-center">
+                <input type="text" name="name" placeholder="Search by name" class="px-4 py-2 border-2 border-black rounded-md">
+                <button type="submit" class="btn-black px-4 py-2 rounded-md text-sm">Search</button>
+            </form>
+        </div>
+
         <div class="flex flex-col gap-3 mb-5 sm:flex-row sm:justify-center">
             <a th:href="@{/profile/create}" class="btn-black px-4 py-2 rounded-md text-center text-sm">
                 Tambah Profile
@@ -72,32 +80,36 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="min-w-full bg-white border-2 border-black">
+            <table class="min-w-full bg-white border-2 border-black text-base">
                 <thead>
                     <tr class="bg-gray-100 text-black">
-                        <th class="py-2 px-4 border-b-2 border-black text-left">Nama</th>
-                        <th class="py-2 px-4 border-b-2 border-black text-left">Nickname</th>
-                        <th class="py-2 px-4 border-b-2 border-black text-left">Email</th>
-                        <th class="py-2 px-4 border-b-2 border-black text-left">Lokasi</th>
-                        <th class="py-2 px-4 border-b-2 border-black text-left">Aksi</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Nama</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Nickname</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Email</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Lokasi</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Age</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Age Group</th>
+                        <th class="py-3 px-6 border-b-2 border-black text-left">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="profile : ${userProfiles}" class="hover:bg-gray-50">
-                        <td class="py-2 px-4 border-b border-gray-200" th:text="${profile.name}"></td>
-                        <td class="py-2 px-4 border-b border-gray-200" th:text="${profile.nickname}"></td>
-                        <td class="py-2 px-4 border-b border-gray-200" th:text="${profile.email}"></td>
-                        <td class="py-2 px-4 border-b border-gray-200" th:text="${profile.location}"></td>
-                        <td class="py-2 px-4 border-b border-gray-200 flex gap-2">
-                            <a th:href="@{'/profile/' + ${profile.id}}" class="btn-outline px-2 py-1 rounded text-xs">
+                        <td class="py-3 px-6 border-b border-gray-200" th:text="${profile.name}"></td>
+                        <td class="py-3 px-6 border-b border-gray-200" th:text="${profile.nickname}"></td>
+                        <td class="py-3 px-6 border-b border-gray-200" th:text="${profile.email}"></td>
+                        <td class="py-3 px-6 border-b border-gray-200" th:text="${profile.location}"></td>
+                        <td class="py-3 px-6 border-b border-gray-200" th:text="${profile.age}"></td>
+                        <td class="py-3 px-6 border-b border-gray-200" th:text="${profile.ageGroup}"></td>
+                        <td class="py-3 px-6 border-b border-gray-200 flex gap-2">
+                            <a th:href="@{'/profile/' + ${profile.id}}" class="btn-outline px-3 py-2 rounded text-sm">
                                 Detail
                             </a>
-                            <a th:href="@{'/profile/update/' + ${profile.id}}" class="btn-outline px-2 py-1 rounded text-xs">
+                            <a th:href="@{'/profile/update/' + ${profile.id}}" class="btn-outline px-3 py-2 rounded text-sm">
                                 Edit
                             </a>
                             <form th:action="@{'/profile/delete/' + ${profile.id}}" method="post" style="display:inline;">
                                 <input type="hidden" name="_method" value="delete"/>
-                                <button type="submit" class="btn-outline px-2 py-1 rounded text-xs text-red-600 border-red-600 hover:bg-red-600 hover:text-white">
+                                <button type="submit" class="btn-outline px-3 py-2 rounded text-sm text-red-600 border-red-600 hover:bg-red-600 hover:text-white">
                                     Hapus
                                 </button>
                             </form>
