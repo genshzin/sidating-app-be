@@ -35,6 +35,14 @@
             font-weight: 600;
             color: #000;
         }
+        .error-field {
+            border: 2px solid #ff0000;
+        }
+        .error-message {
+            color: #ff0000;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
     </style>
 </head>
 <body>
@@ -48,41 +56,78 @@
         </div>
 
         <div class="border-2 border-black rounded-lg overflow-hidden bg-gray-50 p-6">
-            <form th:object="${post}" th:action="${isEdit ? '/posts/update/' + post.id : '/posts/create'}" th:method="${isEdit ? 'put' : 'post'}">
-                <div th:if="${isEdit}">
-                    <input type="hidden" th:field="*{id}" />
-                    <input type="hidden" th:field="*{userProfileId}" />
-                    <input type="hidden" th:field="*{createdAt}" />
-                </div>
+            <!-- Create Post Form -->
+            <form th:if="${!isEdit}" th:object="${createPostDto}" th:action="@{/posts/create}" method="post">
                 
                 <!-- User Selection (only for create) -->
-                <div class="mb-4" th:if="${!isEdit}">
+                <div class="mb-4">
                     <label for="userProfileId" class="form-label block mb-2">User</label>
-                    <select id="userProfileId" th:field="*{userProfileId}" class="form-input" required>
+                    <select id="userProfileId" th:field="*{userProfileId}" th:class="${#fields.hasErrors('userProfileId')} ? 'form-input error-field' : 'form-input'">
                         <option value="">Select a user</option>
                         <option th:each="user : ${userProfiles}"
                                 th:value="${user.id}"
                                 th:text="${user.name}">
                         </option>
                     </select>
+                    <div th:if="${#fields.hasErrors('userProfileId')}" th:errors="*{userProfileId}" class="error-message"></div>
                 </div>
 
                 <!-- Caption -->
                 <div class="mb-4">
                     <label for="caption" class="form-label block mb-2">Caption</label>
-                    <textarea id="caption" th:field="*{caption}" class="form-input" rows="4" placeholder="What's on your mind?" required></textarea>
+                    <textarea id="caption" th:field="*{caption}" th:class="${#fields.hasErrors('caption')} ? 'form-input error-field' : 'form-input'" rows="4" placeholder="What's on your mind?"></textarea>
+                    <div th:if="${#fields.hasErrors('caption')}" th:errors="*{caption}" class="error-message"></div>
                 </div>
 
                 <!-- Image URL -->
                 <div class="mb-6">
                     <label for="imageUrl" class="form-label block mb-2">Image URL</label>
-                    <input type="text" id="imageUrl" th:field="*{imageUrl}" class="form-input" placeholder="https://example.com/image.jpg">
+                    <input type="text" id="imageUrl" th:field="*{imageUrl}" th:class="${#fields.hasErrors('imageUrl')} ? 'form-input error-field' : 'form-input'" placeholder="https://example.com/image.jpg">
+                    <div th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}" class="error-message"></div>
                 </div>
                 
                 <!-- Buttons -->
                 <div class="flex gap-4">
                     <a th:href="@{/posts}" class="btn-outline w-1/2 text-center py-2 rounded-md">Cancel</a>
-                    <button type="submit" class="btn-black w-1/2 py-2 rounded-md" th:text="${isEdit ? 'Update Post' : 'Create Post'}">Submit</button>
+                    <button type="submit" class="btn-black w-1/2 py-2 rounded-md">Create Post</button>
+                </div>
+            </form>
+            
+            <!-- Edit Post Form -->
+            <form th:if="${isEdit}" th:object="${updatePostDto}" th:action="@{/posts/update/{id}(id=${updatePostDto.id})}" th:method="put">
+                <input type="hidden" th:field="*{id}" />
+                
+                <!-- User Selection -->
+                <div class="mb-4">
+                    <label for="editUserProfileId" class="form-label block mb-2">User</label>
+                    <select id="editUserProfileId" th:field="*{userProfileId}" th:class="${#fields.hasErrors('userProfileId')} ? 'form-input error-field' : 'form-input'">
+                        <option value="">Select a user</option>
+                        <option th:each="user : ${userProfiles}"
+                                th:value="${user.id}"
+                                th:text="${user.name}">
+                        </option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('userProfileId')}" th:errors="*{userProfileId}" class="error-message"></div>
+                </div>
+
+                <!-- Caption -->
+                <div class="mb-4">
+                    <label for="editCaption" class="form-label block mb-2">Caption</label>
+                    <textarea id="editCaption" th:field="*{caption}" th:class="${#fields.hasErrors('caption')} ? 'form-input error-field' : 'form-input'" rows="4" placeholder="What's on your mind?"></textarea>
+                    <div th:if="${#fields.hasErrors('caption')}" th:errors="*{caption}" class="error-message"></div>
+                </div>
+
+                <!-- Image URL -->
+                <div class="mb-6">
+                    <label for="editImageUrl" class="form-label block mb-2">Image URL</label>
+                    <input type="text" id="editImageUrl" th:field="*{imageUrl}" th:class="${#fields.hasErrors('imageUrl')} ? 'form-input error-field' : 'form-input'" placeholder="https://example.com/image.jpg">
+                    <div th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}" class="error-message"></div>
+                </div>
+                
+                <!-- Buttons -->
+                <div class="flex gap-4">
+                    <a th:href="@{/posts}" class="btn-outline w-1/2 text-center py-2 rounded-md">Cancel</a>
+                    <button type="submit" class="btn-black w-1/2 py-2 rounded-md">Update Post</button>
                 </div>
             </form>
         </div>
