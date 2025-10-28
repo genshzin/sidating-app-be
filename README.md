@@ -72,15 +72,15 @@
 
 6. Gunakan angka 1000 untuk Number of Threads dan 100 untuk Ramp-up Period. Jalankan Test Plan dengan konfigurasi tersebut. Kemudian, perhatikan Summary Report, View Result Tree, Graph Result, dan Assertion Result. Buatlah penjelasan minimal 2 paragraf untuk menjelaskan temuan menarik Anda terhadap hasil-hasil tersebut. Sertakan screenshot dari keempat result tersebut. Sertakan juga info mengenai prosesor, RAM, dan penggunaan hardisk HDD atau SSD dari perangkat Anda. 
 
-    ![summary](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/summary.jpg)
+    ![summary](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/summary.png)
 
-    ![viewres](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/viewresult.jpg)
-
-
-    ![graph](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/graph.jpg)
+    ![viewres](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/viewresult.png)
 
 
-    ![assertion](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/assertion.jpg)
+    ![graph](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/graph.png)
+
+
+    ![assertion](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/assertion.png)
 
 
     Temuan pertama adalah Error Rate sebesar 49.30% pada sampler "Random Request" yang berkontribusi pada total error 9.86% (terlihat pada Summary Report). Analisis lebih lanjut menunjukkan ini bukanlah kegagalan teknis atau error performa server. Sesuai dengan logika kode yang diimplementasikan, endpoint /random sengaja dirancang menggunakan random.nextBoolean() untuk mengembalikan ResponseEntity.badRequest() (HTTP 400) sekitar 50% dari waktu. JMeter, secara default, mencatat semua response code 4xx (Client Error) dan 5xx (Server Error) sebagai kegagalan. Ini menjelaskan mengapa View Results Tree dipenuhi oleh request yang ditandai merah (gagal), namun Assertion Results tetap kosong yg mengindikasika kegagalan berasal dari status code HTTP, bukan karena assertion konten.
@@ -106,9 +106,9 @@
 
 8. Sembari menjalankan Test Plan pada nomor 6, perhatikan pergerakan grafik pada JConsole. Buatlah penjelasan minimal 2 paragraf untuk menjelaskan temuan menarik kalian terhadap hasil-hasil tersebut. Sertakan screenshot dari grafik-grafik tersebut.
 
-    ![before](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/before.jpg)
+    ![before](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/before.png)
 
-     ![after](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/after.jpg)
+     ![after](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-be/sidating-app-be-2306165553/-/raw/feat/tutorial-6/images/after.png)
 
     Temuan pertama yang paling jelas adalah korelasi langsung antara jumlah request yang masuk dengan jumlah Live Threads dan CPU Usage. Saat 1000 pengguna virtual mulai mengirimkan request, thread pool pada server aplikasi segera aktif. Jumlah thread melonjak dari 33 ke 194 untuk menangani permintaan yang masuk secara bersamaan (concurrent). Lonjakan thread aktif ini secara langsung memaksa prosesor bekerja lebih keras yang terlihat dari naiknya CPU Usage ke ~9.4% untuk mengeksekusi logika bisnis dari setiap request.
 
