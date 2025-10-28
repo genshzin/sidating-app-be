@@ -18,6 +18,7 @@ import org.springframework.validation.FieldError;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 @RestController
@@ -33,12 +34,20 @@ public class PostRestController {
     public static final String UPDATE_POST = BASE_URL + "/update";
     public static final String DELETE_POST = BASE_URL + "/delete";
     public static final String LIKE_POST = BASE_URL + "/like";
+    public static final String RANDOM_ENDPOINT = "/random";
 
     @GetMapping(BASE_URL)
-    public ResponseEntity<BaseResponseDTO<List<PostResponseDTO>>> getAllPosts() {
+    public ResponseEntity<BaseResponseDTO<List<PostResponseDTO>>> getAllPosts(
+            @RequestParam(required = false) UUID userId) {
         var baseResponseDTO = new BaseResponseDTO<List<PostResponseDTO>>();
 
-        List<PostResponseDTO> posts = postRestService.getAllPosts();
+        List<PostResponseDTO> posts;
+        
+        if (userId != null) {
+            posts = postRestService.getPostByUserId(userId);
+        } else {
+            posts = postRestService.getAllPosts();
+        }
 
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setMessage("Posts retrieved successfully");
@@ -211,4 +220,16 @@ public class PostRestController {
         baseResponseDTO.setData(null);
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
+
+    @GetMapping(RANDOM_ENDPOINT)
+    public ResponseEntity<?> random() {
+        Random random = new Random();
+        var theBoolean = random.nextBoolean();
+        if (theBoolean) {
+            return ResponseEntity.ok().build();
+        }
+        return ResponseEntity.badRequest().build();
+    }
+
+    
 }
