@@ -11,4 +11,5 @@ import io.nasha.sidating_app_be.model.UserProfile;
 @Repository
 public interface UserProfileRepository extends JpaRepository<UserProfile, UUID> {
     List<UserProfile> findByNameContainingIgnoreCase(String name);
+    UserProfile findByUsername(String username);
 }

@@ -1,7 +1,9 @@
 package io.nasha.sidating_app_be.restservice;
 
 import io.nasha.sidating_app_be.model.UserProfile;
+import io.nasha.sidating_app_be.model.Role;
 import io.nasha.sidating_app_be.repository.UserProfileRepository;
+import io.nasha.sidating_app_be.repository.RoleRepository;
 import io.nasha.sidating_app_be.restdto.request.userprofile.AddUserProfileRequestDTO;
 import io.nasha.sidating_app_be.restdto.request.userprofile.UpdateUserProfileRequestDTO;
 import io.nasha.sidating_app_be.restdto.response.userprofile.UserProfileResponseDTO;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import io.nasha.sidating_app_be.security.jwt.JwtUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,6 +32,12 @@ class UserProfileRestServiceTest {
     @Mock
     private UserProfileRepository userProfileRepository;
 
+    @Mock
+    private RoleRepository roleRepository;
+
+    @Mock
+    private JwtUtils jwtUtils;
+
     @InjectMocks
     private UserProfileRestServiceImpl userProfileRestService;
 
@@ -37,6 +46,8 @@ class UserProfileRestServiceTest {
     private UserProfile userProfile;
     private AddUserProfileRequestDTO addUserProfileRequestDTO;
     private UpdateUserProfileRequestDTO updateUserProfileRequestDTO;
+    private UserProfile adminUser;
+    private Role adminRole;
 
     @BeforeEach
     void setUp() {
@@ -58,9 +69,20 @@ class UserProfileRestServiceTest {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .isActive(true)
+                .username("owner")
                 .build();
 
+        adminRole = new Role();
+        adminRole.setRoleName("Admin");
+        adminUser = new UserProfile();
+        adminUser.setId(UUID.randomUUID());
+        adminUser.setUsername("admin");
+        adminUser.setRole(adminRole);
+
         addUserProfileRequestDTO = new AddUserProfileRequestDTO();
+        addUserProfileRequestDTO.setUsername("newuser");
+        addUserProfileRequestDTO.setPassword("secret123");
+        addUserProfileRequestDTO.setRoleName("User");
         addUserProfileRequestDTO.setName("Muhammad Hafiz");
         addUserProfileRequestDTO.setNickname("hafiz");
         addUserProfileRequestDTO.setBirthdate(LocalDate.of(2004, 8, 10));
@@ -90,6 +112,9 @@ class UserProfileRestServiceTest {
 
     @Test
     void testCreateUserProfile() {
+        when(userProfileRepository.findByUsername("newuser")).thenReturn(null);
+        Role userRole = new Role(); userRole.setRoleName("User");
+        when(roleRepository.findByRoleName("User")).thenReturn(java.util.Optional.of(userRole));
         when(userProfileRepository.save(any(UserProfile.class))).thenReturn(userProfile);
 
         UserProfileResponseDTO result = userProfileRestService.createUserProfile(addUserProfileRequestDTO);
@@ -106,6 +131,8 @@ class UserProfileRestServiceTest {
 
     @Test
     void testGetAllUserProfile() {
+        when(jwtUtils.getCurrentUsername()).thenReturn("admin");
+        when(userProfileRepository.findByUsername("admin")).thenReturn(adminUser);
         List<UserProfile> userProfiles = List.of(userProfile);
         when(userProfileRepository.findAll()).thenReturn(userProfiles);
 
@@ -120,6 +147,8 @@ class UserProfileRestServiceTest {
 
     @Test
     void testGetAllUserProfileExcludeDeleted() {
+        when(jwtUtils.getCurrentUsername()).thenReturn("admin");
+        when(userProfileRepository.findByUsername("admin")).thenReturn(adminUser);
         UserProfile deletedUser = UserProfile.builder()
                 .id(UUID.randomUUID())
                 .name("Deleted User")
@@ -166,6 +195,8 @@ class UserProfileRestServiceTest {
 
     @Test
     void testGetUserProfile() {
+        when(jwtUtils.getCurrentUsername()).thenReturn("admin");
+        when(userProfileRepository.findByUsername("admin")).thenReturn(adminUser);
         when(userProfileRepository.findById(existingUserId)).thenReturn(Optional.of(userProfile));
 
         UserProfileResponseDTO result = userProfileRestService.getUserProfile(existingUserId);
@@ -189,6 +220,8 @@ class UserProfileRestServiceTest {
 
     @Test
     void testUpdateUserProfile() {
+        when(jwtUtils.getCurrentUsername()).thenReturn("owner");
+        when(userProfileRepository.findByUsername("owner")).thenReturn(userProfile);
         when(userProfileRepository.findById(existingUserId)).thenReturn(Optional.of(userProfile));
         when(userProfileRepository.save(any(UserProfile.class))).thenReturn(userProfile);
 
@@ -213,6 +246,8 @@ class UserProfileRestServiceTest {
 
     @Test
     void testDeleteUserProfile() {
+        when(jwtUtils.getCurrentUsername()).thenReturn("admin");
+        when(userProfileRepository.findByUsername("admin")).thenReturn(adminUser);
         when(userProfileRepository.findById(existingUserId)).thenReturn(Optional.of(userProfile));
         when(userProfileRepository.save(any(UserProfile.class))).thenAnswer(invocation -> {
             UserProfile savedUser = invocation.getArgument(0);
@@ -240,6 +275,8 @@ class UserProfileRestServiceTest {
 
     @Test
     void testAgeCalculation() {
+        when(jwtUtils.getCurrentUsername()).thenReturn("admin");
+        when(userProfileRepository.findByUsername("admin")).thenReturn(adminUser);
         UserProfile youngUser = UserProfile.builder()
                 .id(UUID.randomUUID())
                 .name("Young User")
@@ -274,6 +311,9 @@ class UserProfileRestServiceTest {
 
     @Test
     void testConvertListToStringWithEmptyList() {
+        when(userProfileRepository.findByUsername("newuser")).thenReturn(null);
+        Role userRole = new Role(); userRole.setRoleName("User");
+        when(roleRepository.findByRoleName("User")).thenReturn(java.util.Optional.of(userRole));
         addUserProfileRequestDTO.setHobbies(new ArrayList<>());
         addUserProfileRequestDTO.setInterests(null);
         

@@ -13,6 +13,14 @@ import java.util.List;
 @NoArgsConstructor
 @Data
 public class AddUserProfileRequestDTO {
+    @NotBlank(message = "Username is required")
+    private String username;
+
+    @NotBlank(message = "Password is required")
+    private String password;
+
+    private String roleName;
+
     @NotBlank(message = "Name is required")
     private String name;
 
