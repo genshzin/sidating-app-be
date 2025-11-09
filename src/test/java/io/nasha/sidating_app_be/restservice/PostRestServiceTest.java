@@ -9,6 +9,7 @@ import io.nasha.sidating_app_be.restdto.request.post.DeletePostRequestDTO;
 import io.nasha.sidating_app_be.restdto.request.post.LikePostRequestDTO;
 import io.nasha.sidating_app_be.restdto.request.post.UpdatePostRequestDTO;
 import io.nasha.sidating_app_be.restdto.response.post.PostResponseDTO;
+import io.nasha.sidating_app_be.security.jwt.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +36,9 @@ class PostRestServiceTest {
 
     @Mock
     private UserProfileRepository userProfileRepository;
+
+    @Mock
+    private JwtUtils jwtUtils;
 
     @InjectMocks
     private PostRestServiceImpl postRestService;
@@ -73,7 +77,6 @@ class PostRestServiceTest {
                 .build();
 
         createPostRequestDTO = new CreatePostRequestDTO();
-        createPostRequestDTO.setUserProfileId(existingUserId);
         createPostRequestDTO.setImageUrl("https://example.com/image.jpg");
         createPostRequestDTO.setCaption("Test post");
 
@@ -87,7 +90,6 @@ class PostRestServiceTest {
 
         likePostRequestDTO = new LikePostRequestDTO();
         likePostRequestDTO.setId(existingPostId);
-        likePostRequestDTO.setUserProfileId(existingUserId);
     }
 
     @Test
@@ -179,7 +181,8 @@ class PostRestServiceTest {
 
     @Test
     void testCreatePost() {
-        when(userProfileRepository.findById(existingUserId)).thenReturn(Optional.of(user));
+        when(jwtUtils.getCurrentUsername()).thenReturn("user");
+        when(userProfileRepository.findByUsername("user")).thenReturn(user);
         when(postRepository.save(any(Post.class))).thenReturn(post);
 
         PostResponseDTO result = postRestService.createPost(createPostRequestDTO);
@@ -188,25 +191,17 @@ class PostRestServiceTest {
         assertEquals("Test post", result.getCaption());
         assertEquals("Muhammad Hafiz", result.getUserProfileName());
         
-        verify(userProfileRepository).findById(existingUserId);
+        verify(userProfileRepository).findByUsername("user");
         verify(postRepository).save(any(Post.class));
     }
 
-    @Test
-    void testCreatePostUserNotFound() {
-        createPostRequestDTO.setUserProfileId(fakeUserId);
-        when(userProfileRepository.findById(fakeUserId)).thenReturn(Optional.empty());
-
-        PostResponseDTO result = postRestService.createPost(createPostRequestDTO);
-
-        assertNull(result);
-        verify(userProfileRepository).findById(fakeUserId);
-        verify(postRepository, never()).save(any(Post.class));
-    }
+    // createPost always uses authenticated user; user not found will throw in service via UsernameNotFoundException.
 
     @Test
     void testUpdatePost() {
         when(postRepository.findById(existingPostId)).thenReturn(Optional.of(post));
+        when(jwtUtils.getCurrentUsername()).thenReturn("user");
+        when(userProfileRepository.findByUsername("user")).thenReturn(user);
         when(postRepository.save(any(Post.class))).thenReturn(post);
 
         PostResponseDTO result = postRestService.updatePost(updatePostRequestDTO);
@@ -234,6 +229,8 @@ class PostRestServiceTest {
         updatePostRequestDTO.setCaption(null);
         
         when(postRepository.findById(existingPostId)).thenReturn(Optional.of(post));
+        when(jwtUtils.getCurrentUsername()).thenReturn("user");
+        when(userProfileRepository.findByUsername("user")).thenReturn(user);
         when(postRepository.save(any(Post.class))).thenReturn(post);
 
         PostResponseDTO result = postRestService.updatePost(updatePostRequestDTO);
@@ -245,6 +242,8 @@ class PostRestServiceTest {
     @Test
     void testDeletePost() {
         when(postRepository.findById(existingPostId)).thenReturn(Optional.of(post));
+        when(jwtUtils.getCurrentUsername()).thenReturn("user");
+        when(userProfileRepository.findByUsername("user")).thenReturn(user);
 
         boolean result = postRestService.deletePost(deletePostRequestDTO);
 
@@ -268,14 +267,15 @@ class PostRestServiceTest {
     @Test
     void testLikePost() {
         when(postRepository.findById(existingPostId)).thenReturn(Optional.of(post));
-        when(userProfileRepository.findById(existingUserId)).thenReturn(Optional.of(user));
+        when(jwtUtils.getCurrentUsername()).thenReturn("user");
+        when(userProfileRepository.findByUsername("user")).thenReturn(user);
         when(postRepository.save(any(Post.class))).thenReturn(post);
 
         boolean result = postRestService.likePost(likePostRequestDTO);
 
         assertTrue(result);
         verify(postRepository).findById(existingPostId);
-        verify(userProfileRepository).findById(existingUserId);
+        verify(userProfileRepository).findByUsername("user");
         verify(postRepository).save(post);
     }
 
@@ -283,13 +283,14 @@ class PostRestServiceTest {
     void testLikePostAlreadyLiked() {
         post.getLikes().add(user);
         when(postRepository.findById(existingPostId)).thenReturn(Optional.of(post));
-        when(userProfileRepository.findById(existingUserId)).thenReturn(Optional.of(user));
+        when(jwtUtils.getCurrentUsername()).thenReturn("user");
+        when(userProfileRepository.findByUsername("user")).thenReturn(user);
 
         boolean result = postRestService.likePost(likePostRequestDTO);
 
         assertTrue(result);
         verify(postRepository).findById(existingPostId);
-        verify(userProfileRepository).findById(existingUserId);
+        verify(userProfileRepository).findByUsername("user");
         verify(postRepository, never()).save(any(Post.class));
     }
 
@@ -302,21 +303,7 @@ class PostRestServiceTest {
 
         assertFalse(result);
         verify(postRepository).findById(fakeUserId);
-        verify(userProfileRepository, never()).findById(any(UUID.class));
-    }
-
-    @Test
-    void testLikePostUserNotFound() {
-        likePostRequestDTO.setUserProfileId(fakeUserId);
-        when(postRepository.findById(existingPostId)).thenReturn(Optional.of(post));
-        when(userProfileRepository.findById(fakeUserId)).thenReturn(Optional.empty());
-
-        boolean result = postRestService.likePost(likePostRequestDTO);
-
-        assertFalse(result);
-        verify(postRepository).findById(existingPostId);
-        verify(userProfileRepository).findById(fakeUserId);
-        verify(postRepository, never()).save(any(Post.class));
+        verify(userProfileRepository, never()).findByUsername(any());
     }
 
     @Test

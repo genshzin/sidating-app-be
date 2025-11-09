@@ -98,14 +98,6 @@ public class PostRestController {
 
         PostResponseDTO post = postRestService.createPost(createPostRequestDTO);
 
-        if (post == null) {
-            baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            baseResponseDTO.setMessage("failed to create post: user with id " + createPostRequestDTO.getUserProfileId() + " not found");
-            baseResponseDTO.setTimestamp(new Date());
-            baseResponseDTO.setData(null);
-            return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-
         baseResponseDTO.setStatus(HttpStatus.OK.value());
         baseResponseDTO.setMessage("Post created successfully");
         baseResponseDTO.setTimestamp(new Date());
@@ -132,21 +124,27 @@ public class PostRestController {
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-        PostResponseDTO post = postRestService.updatePost(updatePostRequestDTO);
-
-        if (post == null) {
+        try {
+            PostResponseDTO post = postRestService.updatePost(updatePostRequestDTO);
+            if (post == null) {
+                baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+                baseResponseDTO.setMessage("Failed to update post: Post with id " + updatePostRequestDTO.getId() + " not found.");
+                baseResponseDTO.setTimestamp(new Date());
+                baseResponseDTO.setData(null);
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Post updated successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            baseResponseDTO.setData(post);
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (SecurityException ex) {
             baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            baseResponseDTO.setMessage("Failed to update post: Post with id " + updatePostRequestDTO.getId() + " not found.");
+            baseResponseDTO.setMessage("Failed to update post: You are not authorized to edit this post");
             baseResponseDTO.setTimestamp(new Date());
             baseResponseDTO.setData(null);
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setMessage("Post updated successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        baseResponseDTO.setData(post);
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
     @DeleteMapping(DELETE_POST)
@@ -168,21 +166,27 @@ public class PostRestController {
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.BAD_REQUEST);
         }
 
-        boolean deleted = postRestService.deletePost(deletePostRequestDTO);
-
-        if (!deleted) {
+        try {
+            boolean deleted = postRestService.deletePost(deletePostRequestDTO);
+            if (!deleted) {
+                baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+                baseResponseDTO.setMessage("Failed to delete post with id " + deletePostRequestDTO.getId() + " : Post not found.");
+                baseResponseDTO.setTimestamp(new Date());
+                baseResponseDTO.setData(null);
+                return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+            baseResponseDTO.setStatus(HttpStatus.OK.value());
+            baseResponseDTO.setMessage("Post with id " + deletePostRequestDTO.getId() + " deleted successfully");
+            baseResponseDTO.setTimestamp(new Date());
+            baseResponseDTO.setData(null);
+            return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
+        } catch (SecurityException ex) {
             baseResponseDTO.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            baseResponseDTO.setMessage("Failed to delete post with id " + deletePostRequestDTO.getId() + " : Post not found.");
+            baseResponseDTO.setMessage("Failed to delete post with id " + deletePostRequestDTO.getId() + ": You are not authorized to delete this post");
             baseResponseDTO.setTimestamp(new Date());
             baseResponseDTO.setData(null);
             return new ResponseEntity<>(baseResponseDTO, HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
-        baseResponseDTO.setStatus(HttpStatus.OK.value());
-        baseResponseDTO.setMessage("Post with id " + deletePostRequestDTO.getId() + " deleted successfully");
-        baseResponseDTO.setTimestamp(new Date());
-        baseResponseDTO.setData(null);
-        return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
 
     @PostMapping(LIKE_POST)
@@ -220,6 +224,7 @@ public class PostRestController {
         baseResponseDTO.setData(null);
         return new ResponseEntity<>(baseResponseDTO, HttpStatus.OK);
     }
+
 
     @GetMapping(RANDOM_ENDPOINT)
     public ResponseEntity<?> random() {

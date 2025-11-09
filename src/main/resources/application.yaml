@@ -1,4 +1,6 @@
 spring:
+  main:
+    allow-circular-references: true
   application:
     name: sidating-app-be
   mvc:
@@ -10,3 +12,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+sidating-app-be:
+  app:
+    jwtSecret: "${JWT_SECRET_KEY}"
+    jwtExpirationMs: 86400000

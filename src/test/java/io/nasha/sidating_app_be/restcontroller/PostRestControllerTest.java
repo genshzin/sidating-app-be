@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 class PostRestControllerTest {
 
     @Autowired
@@ -68,7 +68,6 @@ class PostRestControllerTest {
                 .build();
 
         createPostRequestDTO = new CreatePostRequestDTO();
-        createPostRequestDTO.setUserProfileId(existingUserId);
         createPostRequestDTO.setImageUrl("https://example.com/image.jpg");
         createPostRequestDTO.setCaption("Test post");
 
@@ -82,7 +81,6 @@ class PostRestControllerTest {
 
         likePostRequestDTO = new LikePostRequestDTO();
         likePostRequestDTO.setId(existingPostId);
-        likePostRequestDTO.setUserProfileId(existingUserId);
     }
 
     @Test
@@ -142,23 +140,9 @@ class PostRestControllerTest {
         verify(postRestService).createPost(any(CreatePostRequestDTO.class));
     }
 
-    @Test
-    void testCreatePostFail() throws Exception {
-        when(postRestService.createPost(any(CreatePostRequestDTO.class))).thenReturn(null);
-
-        mockMvc.perform(post("/api/posts/create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(createPostRequestDTO)))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.message").value(containsString("failed to create post")));
-
-        verify(postRestService).createPost(any(CreatePostRequestDTO.class));
-    }
-
+    // create post no longer returns 500 path in controller when service returns null.
     @Test
     void testCreatePostValidationError() throws Exception {
-        createPostRequestDTO.setUserProfileId(null);
         createPostRequestDTO.setImageUrl("");
         createPostRequestDTO.setCaption("");
 
@@ -202,6 +186,20 @@ class PostRestControllerTest {
     }
 
     @Test
+    void testUpdatePostUnauthorized() throws Exception {
+        when(postRestService.updatePost(any(UpdatePostRequestDTO.class))).thenThrow(new SecurityException("not allowed"));
+
+        mockMvc.perform(put("/api/posts/update")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updatePostRequestDTO)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.message").value(containsString("not authorized")));
+
+        verify(postRestService).updatePost(any(UpdatePostRequestDTO.class));
+    }
+
+    @Test
     void testUpdatePostValidationError() throws Exception {
         updatePostRequestDTO.setId(null);
 
@@ -238,6 +236,20 @@ class PostRestControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.status").value(500))
                 .andExpect(jsonPath("$.message").value(containsString("Failed to delete post")));
+
+        verify(postRestService).deletePost(any(DeletePostRequestDTO.class));
+    }
+
+    @Test
+    void testDeletePostUnauthorized() throws Exception {
+        when(postRestService.deletePost(any(DeletePostRequestDTO.class))).thenThrow(new SecurityException("not allowed"));
+
+        mockMvc.perform(delete("/api/posts/delete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(deletePostRequestDTO)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.message").value(containsString("not authorized")));
 
         verify(postRestService).deletePost(any(DeletePostRequestDTO.class));
     }
@@ -286,7 +298,6 @@ class PostRestControllerTest {
     @Test
     void testLikePostValidationError() throws Exception {
         likePostRequestDTO.setId(null);
-        likePostRequestDTO.setUserProfileId(null);
 
         mockMvc.perform(post("/api/posts/like")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -296,4 +307,6 @@ class PostRestControllerTest {
 
         verify(postRestService, never()).likePost(any(LikePostRequestDTO.class));
     }
+
+   
 }
