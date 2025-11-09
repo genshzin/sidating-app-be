@@ -21,6 +21,8 @@ import io.nasha.sidating_app_be.restdto.request.post.DeletePostRequestDTO;
 import io.nasha.sidating_app_be.restdto.request.post.LikePostRequestDTO;
 import io.nasha.sidating_app_be.restdto.request.post.UpdatePostRequestDTO;
 import io.nasha.sidating_app_be.restdto.response.post.*;
+import io.nasha.sidating_app_be.security.jwt.JwtUtils;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 @Service
 public class PostRestServiceImpl implements PostRestService {
@@ -30,6 +32,18 @@ public class PostRestServiceImpl implements PostRestService {
 
     @Autowired
     private UserProfileRepository userProfileRepository;
+
+    @Autowired
+    private JwtUtils jwtUtils;
+
+    private UserProfile getAuthenticatedUser() {
+        String currentUsername = jwtUtils.getCurrentUsername();
+        UserProfile authUser = userProfileRepository.findByUsername(currentUsername);
+        if (authUser == null) {
+            throw new UsernameNotFoundException("Authenticated user not found.");
+        }
+        return authUser;
+    }
 
     @Override
     public List<PostResponseDTO> getAllPosts() {
@@ -82,14 +96,11 @@ public class PostRestServiceImpl implements PostRestService {
 
     @Override
     public PostResponseDTO createPost(CreatePostRequestDTO dto) {
-        UserProfile userProfile = userProfileRepository.findById(dto.getUserProfileId()).orElse(null);
-        if (userProfile == null) {
-            return null;
-        }
+        UserProfile userProfile = getAuthenticatedUser();
         Post post = Post.builder()
                 .id(UUID.randomUUID())
                 .userProfile(userProfile)
-                .userProfileId(dto.getUserProfileId())
+                .userProfileId(userProfile.getId())
                 .imageUrl(dto.getImageUrl())
                 .caption(dto.getCaption())
                 .createdAt(LocalDateTime.now())
@@ -103,6 +114,11 @@ public class PostRestServiceImpl implements PostRestService {
         Post post = postRepository.findById(dto.getId()).orElse(null);
         if (post == null) {
             return null;
+        }
+        UserProfile authUser = getAuthenticatedUser();
+        boolean isOwner = authUser.getId().equals(post.getUserProfileId());
+        if (!isOwner) {
+            throw new SecurityException("You are not authorized to edit this post");
         }
         if (dto.getImageUrl() != null) {
             post.setImageUrl(dto.getImageUrl());
@@ -120,6 +136,11 @@ public class PostRestServiceImpl implements PostRestService {
         if (post == null) {
             return false;
         }
+        UserProfile authUser = getAuthenticatedUser();
+        boolean isOwner = authUser.getId().equals(post.getUserProfileId());
+        if (!isOwner) {
+            throw new SecurityException("You are not authorized to delete this post");
+        }
         postRepository.delete(post);
         return true;
     }
@@ -130,12 +151,12 @@ public class PostRestServiceImpl implements PostRestService {
         if (post == null) {
             return false;
         }
-        UserProfile user = userProfileRepository.findById(dto.getUserProfileId()).orElse(null);
-        if (user == null) {
-            return false;
-        }
+        UserProfile user = getAuthenticatedUser();
         if (post.getLikes() != null && post.getLikes().stream().anyMatch(u -> u.getId().equals(user.getId()))) {
             return true; // Sudah like, tidak perlu tambah lagi
+        }
+        if (post.getLikes() == null) {
+            post.setLikes(new ArrayList<>());
         }
         post.getLikes().add(user);
         postRepository.save(post);

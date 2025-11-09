@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 class UserProfileRestControllerTest {
 
     @Autowired
@@ -80,6 +80,8 @@ class UserProfileRestControllerTest {
         addUserProfileRequestDTO.setPhoneNumber("08123456789");
         addUserProfileRequestDTO.setInterests(List.of("Technology", "Startups", "AI"));
         addUserProfileRequestDTO.setActive(true);
+        addUserProfileRequestDTO.setUsername("newuser");
+        addUserProfileRequestDTO.setPassword("secret123");
 
         updateUserProfileRequestDTO = new UpdateUserProfileRequestDTO();
         updateUserProfileRequestDTO.setId(existingUserId);
@@ -178,7 +180,7 @@ class UserProfileRestControllerTest {
                 .content(objectMapper.writeValueAsString(addUserProfileRequestDTO)))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.message").value("User Profile Gagal Dibuat"));
+                .andExpect(jsonPath("$.message").value("Username sudah digunakan. Silakan pilih username lain."));
 
         verify(userProfileRestService).createUserProfile(any(AddUserProfileRequestDTO.class));
     }

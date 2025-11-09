@@ -13,7 +13,4 @@ import java.util.UUID;
 public class LikePostRequestDTO {
     @NotNull(message = "Post ID is required")
     private UUID id;
-
-    @NotNull(message = "User Profile ID is required")
-    private UUID userProfileId;
 }

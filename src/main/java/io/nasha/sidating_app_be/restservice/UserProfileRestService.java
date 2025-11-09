@@ -14,4 +14,6 @@ public interface UserProfileRestService {
     UserProfileResponseDTO getUserProfile(UUID id);
     UserProfileResponseDTO updateUserProfile(UpdateUserProfileRequestDTO updateUserDTO);
     UserProfileResponseDTO deleteUserProfile(UUID id);
+    String hashPassword(String password);
+    
 }

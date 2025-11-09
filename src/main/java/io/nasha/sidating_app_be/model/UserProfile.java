@@ -1,9 +1,16 @@
 package io.nasha.sidating_app_be.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 // import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -17,8 +24,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @Entity
 @Table(name = "users")
+@SQLDelete(sql = "UPDATE users SET deleted_at = NOW() WHERE id=?")
+@Where(clause = "deleted_at IS NULL")
 public class UserProfile {
     @Id
+    @GeneratedValue(generator = "system-uuid")
     private UUID id;
 
     @Column(name = "name", nullable = false)
@@ -68,6 +78,20 @@ public class UserProfile {
 
     @ManyToMany(mappedBy = "likes", fetch = FetchType.LAZY)
     private List<Post> likedPosts;
+
+    @NotNull
+    @Column(name = "username", nullable = false)
+    private String username;
+
+    @NotNull
+    @Column(name = "password", nullable = false)
+    private String password;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JsonIgnore
+    private Role role;
 
     @PrePersist
     protected void onCreate() {
