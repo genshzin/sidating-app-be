@@ -5,3 +5,6 @@ spring:
     url: ${DATABASE_URL_PROD}
     username: ${PROD_USERNAME}
     password: ${PROD_PASSWORD}
+
+external:
+  sidating-app-be-url: "http://sidating-app-be:8080"

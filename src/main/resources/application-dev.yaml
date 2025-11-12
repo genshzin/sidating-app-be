@@ -5,3 +5,6 @@ spring:
     url: ${DATABASE_URL_DEV}
     username: ${DEV_USERNAME}
     password: ${DEV_PASSWORD}
+
+external:
+  sidating-app-be-url: "http://localhost:8080"
